@@ -271,7 +271,7 @@
       </div>
     </section>
 
-    <!-- Contact: a static, client-side composer. No submissions are stored. -->
+    <!-- Secure direct delivery on Vercel, with a draft fallback for static previews. -->
     <section class="contact section" id="contact" aria-labelledby="contact-title">
       <div class="container split">
         <div class="contact-info" data-reveal>
@@ -287,7 +287,11 @@
             <a class="social-link" href="https://discord.com/servers?query=ASHISH%20YT" data-social="discord" aria-label="Search for ASHISH YT on Discord" title="Search for ASHISH YT on Discord" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></a>
           </div>
         </div>
-        <form class="contact-form glass" id="contact-form" method="post" data-reveal>
+        <form class="contact-form glass" id="contact-form" action="/api/contact" method="post" data-reveal>
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="field">
             <label for="name">Name</label>
             <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" minlength="2" maxlength="70" required aria-describedby="name-error">
@@ -309,9 +313,10 @@
             <small id="message-error" class="error" aria-live="polite"></small>
           </div>
           <div class="full form-actions">
-            <button class="btn btn-primary" type="submit" disabled>Review message <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
-            <small>Send via email or WhatsApp in the next step.</small>
+            <button class="btn btn-primary" type="submit" disabled><span>Review message</span> <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+            <small id="delivery-hint">Prepare a draft for email or WhatsApp.</small>
           </div>
+          <p class="full contact-status" id="contact-status" role="status" aria-live="polite" aria-atomic="true"></p>
           <noscript>Enable JavaScript to prepare a message, or use the WhatsApp link.</noscript>
         </form>
       </div>

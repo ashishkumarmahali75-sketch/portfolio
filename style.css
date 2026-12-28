@@ -667,6 +667,19 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); box-sh
 .error:empty, #copy-status:empty { display: none; }
 .form-actions { display: flex; gap: 17px; align-items: center; }
 .form-actions small { color: var(--muted); line-height: 1.4; max-width: 230px; }
+.contact-status {
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 15px;
+  line-height: 1.45;
+  color: var(--text);
+  font-size: .94rem;
+}
+.contact-status:empty { display: none; }
+.contact-status[data-state="success"] { color: var(--ink); border-color: var(--purple); }
+.contact-status[data-state="error"] { color: var(--danger); }
+.contact-form[aria-busy="true"] button { cursor: progress; }
 .site-footer { padding: 29px 0; border-top: 1px solid var(--line); }
 .footer-inner { flex-wrap: wrap; color: var(--muted); font-size: .88rem; }
 .footer-inner .brand { color: var(--ink); }

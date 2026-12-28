@@ -1,0 +1,8 @@
+{
+  "name": "ashish-gamers",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "nodemailer": "11.4.1"
+  }
+}

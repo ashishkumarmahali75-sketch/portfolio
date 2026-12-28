@@ -3,7 +3,7 @@
 /* Edit these public details before sharing. Never put API keys in this file.
    Empty fields leave platform searches and recipient pickers in place. */
 const CONTACT = {
-  email: "",     // e.g. name@example.com
+  email: "",     // Optional public mailto address, not the private delivery setting
   whatsapp: "",  // International number, including country code, without the +
   youtube: "",   // Full https://www.youtube.com/@... URL
   instagram: "", // Full https://www.instagram.com/... URL
@@ -256,14 +256,51 @@ document.addEventListener("DOMContentLoaded", () => {
   chatLink.href = whatsappLink("Hey Ashish YT! I found your gaming portfolio.");
   if (phone) chatLink.querySelector("span").textContent = "Chat on WhatsApp";
 
-  // Validate the form without posting personal details to a server or storing them.
+  // On HTTPS, ask only whether delivery is enabled. Never fetch account details.
   const form = select("#contact-form");
-  const fields = [...form.querySelectorAll("input, textarea")];
+  const fields = [...form.querySelectorAll(".field input, .field textarea")];
   const draft = select(".draft-dialog");
   const preview = select("#draft-content");
   const copyStatus = select("#copy-status");
+  const submit = form.querySelector("button[type=submit]");
+  const submitLabel = submit.querySelector("span");
+  const deliveryHint = select("#delivery-hint");
+  const status = select("#contact-status");
+  let directDelivery = false;
+  let sending = false;
   form.noValidate = true;
-  form.querySelector("button[type=submit]").disabled = false;
+
+  function report(message, state) {
+    status.dataset.state = state;
+    status.textContent = message;
+  }
+
+  async function checkDelivery() {
+    if (window.location.protocol === "https:") {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      try {
+        const result = await fetch(form.action, {
+          cache: "no-store",
+          mode: "same-origin",
+          signal: controller.signal
+        });
+        directDelivery = result.ok && (await result.json()).enabled === true;
+      } catch {
+        directDelivery = false;
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+    if (directDelivery) {
+      submitLabel.textContent = "Send message";
+      deliveryHint.textContent = "Sends directly to Ashish’s inbox.";
+    } else if (window.location.protocol === "https:") {
+      deliveryHint.textContent = "Direct delivery is offline. You can still prepare a draft.";
+    }
+    submit.disabled = false;
+  }
+  checkDelivery();
 
   function validate(field) {
     const value = field.value.trim();
@@ -286,21 +323,72 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  async function sendMessage(values) {
+    sending = true;
+    submit.disabled = true;
+    submitLabel.textContent = "Sending…";
+    form.setAttribute("aria-busy", "true");
+    fields.forEach(field => { field.readOnly = true; });
+    report("Sending your message…", "pending");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        mode: "same-origin",
+        redirect: "error",
+        signal: controller.signal,
+        body: JSON.stringify({ ...values, website: form.elements.website.value })
+      });
+      if (response.ok && (await response.json()).ok === true) {
+        form.reset();
+        report("Message sent! Thanks for getting in touch with Ashish.", "success");
+      } else if (response.status === 429) {
+        report("Too many messages. Please wait ten minutes before trying again.", "error");
+      } else if (response.status === 400) {
+        report("Please check the form, especially your email address, and try again.", "error");
+      } else {
+        report("Delivery failed. Your message is still here. Please try again later.", "error");
+      }
+    } catch {
+      report("Couldn’t confirm delivery. Your message has been kept in the form.", "error");
+    } finally {
+      window.clearTimeout(timeout);
+      fields.forEach(field => { field.readOnly = false; });
+      sending = false;
+      submit.disabled = false;
+      submitLabel.textContent = "Send message";
+      form.removeAttribute("aria-busy");
+    }
+  }
+
+  form.addEventListener("input", () => {
+    if (!sending) report("", "");
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
+    if (sending || submit.disabled) return;
     const invalid = fields.filter(field => !validate(field));
     if (invalid.length) {
       invalid[0].focus();
       return;
     }
     const values = Object.fromEntries(fields.map(field => [field.name, field.value.trim()]));
+    if (directDelivery) {
+      sendMessage(values);
+      return;
+    }
+
+    // Local file or SMTP not configured: do not claim that an email was sent.
     const body = `${values.message}\n\n${values.name}\n${values.email}`;
     preview.value = `${values.subject}\n\n${body}`;
     select("#draft-email").href = `mailto:${recipient}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`;
     select("#draft-chat").href = whatsappLink(preview.value);
     const hint = select("#draft-hint");
     if (!recipient && !phone) {
-      hint.textContent = "No direct address is listed yet. Select Ashish in your email app or WhatsApp to send this draft. Nothing has been sent.";
+      hint.textContent = "Direct delivery is unavailable. Select Ashish in your email app or WhatsApp to send this draft. Nothing has been sent.";
     } else {
       hint.textContent = "Nothing has been sent yet. Choose an app, confirm the recipient and send your message there.";
     }
