@@ -1,0 +1,26 @@
+{
+  "buildCommand": "node build.js",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/admin/:path*",
+      "destination": "https://ashish-gamers-admin.vercel.app",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
