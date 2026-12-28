@@ -1,0 +1,322 @@
+"use strict";
+
+/* Edit these public details before sharing. Never put API keys in this file.
+   Empty fields leave platform searches and recipient pickers in place. */
+const CONTACT = {
+  email: "",     // e.g. name@example.com
+  whatsapp: "",  // International number, including country code, without the +
+  youtube: "",   // Full https://www.youtube.com/@... URL
+  instagram: "", // Full https://www.instagram.com/... URL
+  discord: ""    // Full https://discord.gg/... invite URL
+};
+
+const GAMES = {
+  "free-fire": {
+    site: "https://ff.garena.com/en/",
+    description: "On Bermuda I like to land near Clock Tower, gear up quickly and rotate before the zone forces us out. The best rounds are the ones where a well-timed gloo wall gives the whole squad another chance."
+  },
+  minecraft: {
+    site: "https://www.minecraft.net/",
+    description: "A new seed, a cherry grove and a sketch for a hillside base are enough to keep me busy for a weekend. I like building in survival so that every material has a story behind it."
+  },
+  valorant: {
+    site: "https://playvalorant.com/",
+    description: "I enjoy the small decisions that swing a round: when to smoke an angle, hold a flank or take a site together. A coordinated retake on Ascent is one of my favorite ways to win."
+  }
+};
+
+const rootElement = document.documentElement;
+const themeKey = "ashish-gamers.theme";
+rootElement.classList.add("js");
+
+// Local files and some privacy modes block storage. The toggle still works in memory.
+try {
+  if (localStorage.getItem(themeKey) === "light") rootElement.dataset.theme = "light";
+} catch {
+  // Start in the default dark theme.
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const select = selector => document.querySelector(selector);
+  const selectAll = selector => [...document.querySelectorAll(selector)];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const themeButton = select(".theme-toggle");
+  const header = select(".site-header");
+  const nav = select("#navigation");
+  const menuButton = select(".menu-toggle");
+  const backTop = select(".back-top");
+  const sections = selectAll("main > section[id]");
+  const links = selectAll(".nav-links a, .header-contact");
+
+  select("#year").textContent = new Date().getFullYear();
+
+  // Do not gate the entire page on the lazy-loaded gallery.
+  const finishLoading = () => rootElement.classList.add("ready");
+  if (reduceMotion.matches || window.location.hash) finishLoading();
+  else window.setTimeout(finishLoading, 460);
+
+  function updateThemeButton() {
+    const dark = rootElement.dataset.theme === "dark";
+    const label = `Switch to ${dark ? "light" : "dark"} mode`;
+    themeButton.setAttribute("aria-label", label);
+    themeButton.title = label;
+    select('meta[name="theme-color"]').content = dark ? "#07060c" : "#f7f5fc";
+  }
+
+  themeButton.addEventListener("click", () => {
+    rootElement.dataset.theme = rootElement.dataset.theme === "dark" ? "light" : "dark";
+    updateThemeButton();
+    try {
+      localStorage.setItem(themeKey, rootElement.dataset.theme);
+    } catch {
+      // The selected theme will last until this page is closed.
+    }
+  });
+  updateThemeButton();
+
+  // The collapsed menu is a disclosure, not a modal. Escape returns to its button.
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (open) nav.querySelector("a").focus({ preventScroll: true });
+  }
+
+  menuButton.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  header.addEventListener("click", event => {
+    if (event.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      setMenu(false);
+      menuButton.focus();
+    }
+  });
+  function closeOutside(event) {
+    if (!header.contains(event.target) && nav.classList.contains("open")) setMenu(false);
+  }
+  document.addEventListener("pointerdown", closeOutside);
+  document.addEventListener("focusin", closeOutside);
+  window.matchMedia("(max-width: 940px)").addEventListener("change", () => setMenu(false));
+
+  // Limit scroll work to one update per animation frame.
+  let activeSection = "";
+  let scrollPending = false;
+  function refreshNavigation() {
+    const mark = header.offsetHeight + Math.min(140, window.innerHeight * 0.24);
+    const nearEnd = window.scrollY + window.innerHeight >= rootElement.scrollHeight - 3;
+    let current = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= mark || nearEnd) current = section;
+    }
+    if (current.id !== activeSection) {
+      activeSection = current.id;
+      links.forEach(link => {
+        if (link.hash === `#${activeSection}`) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    backTop.hidden = window.scrollY < 450;
+    scrollPending = false;
+  }
+  function scheduleNavigation() {
+    if (!scrollPending) window.requestAnimationFrame(refreshNavigation);
+    scrollPending = true;
+  }
+  window.addEventListener("scroll", scheduleNavigation, { passive: true });
+  window.addEventListener("resize", scheduleNavigation);
+  refreshNavigation();
+
+  // Only hide elements below the fold. Everything stays visible without this API.
+  if ("IntersectionObserver" in window && !reduceMotion.matches) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove("reveal-wait");
+        entry.target.classList.add("reveal-in");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px 80px" });
+    selectAll("[data-reveal]").forEach(element => {
+      if (element.getBoundingClientRect().top < window.innerHeight) return;
+      element.classList.add("reveal-wait");
+      observer.observe(element);
+    });
+    document.addEventListener("focusin", event => {
+      event.target.closest(".reveal-wait")?.classList.remove("reveal-wait");
+    });
+  }
+
+  // Shared dialog behavior. Native <dialog> restores focus and supports Escape.
+  selectAll("dialog").forEach(dialog => {
+    dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+  select(".credits-link").addEventListener("click", () => select(".credits-dialog").showModal());
+
+  const gameDialog = select(".game-dialog");
+  const detailGallery = select("#detail-gallery");
+  selectAll("[data-game]").forEach(button => {
+    button.addEventListener("click", () => {
+      const game = GAMES[button.dataset.game];
+      const card = button.closest(".game-card");
+      select("#detail-title").textContent = card.querySelector("h3").textContent;
+      select("#detail-genre").textContent = card.querySelector(".game-type").textContent;
+      select(".detail-image").src = card.querySelector("img").src;
+      select("#detail-description").textContent = game.description;
+      select("#detail-site").href = game.site;
+      detailGallery.dataset.category = button.dataset.game;
+      gameDialog.showModal();
+      gameDialog.scrollTop = 0;
+    });
+  });
+  detailGallery.addEventListener("click", () => {
+    gameDialog.close();
+    filterGallery(detailGallery.dataset.category);
+  });
+
+  // Gallery filters also define the set of images navigable inside the lightbox.
+  const filters = selectAll("[data-filter]");
+  const shots = selectAll(".shot");
+  const lightbox = select(".lightbox");
+  const fullImage = select(".lightbox-image");
+  let visibleShots = shots;
+  let imageIndex = 0;
+
+  function filterGallery(category) {
+    filters.forEach(filter => {
+      filter.setAttribute("aria-pressed", String(filter.dataset.filter === category));
+    });
+    shots.forEach(shot => {
+      shot.hidden = category !== "all" && shot.dataset.category !== category;
+    });
+    visibleShots = shots.filter(shot => !shot.hidden);
+    select("#filter-status").textContent = `${visibleShots.length} images shown.`;
+    scheduleNavigation();
+  }
+  filters.forEach(button => {
+    button.addEventListener("click", () => filterGallery(button.dataset.filter));
+  });
+
+  function showImage(index) {
+    imageIndex = (index + visibleShots.length) % visibleShots.length;
+    const shot = visibleShots[imageIndex];
+    const thumbnail = shot.querySelector("img");
+    fullImage.src = thumbnail.src;
+    fullImage.alt = thumbnail.alt;
+    const category = shot.querySelector("small").textContent;
+    const title = shot.querySelector("strong").textContent;
+    select(".lightbox-title").textContent = `${category} — ${title}`;
+    select(".lightbox-counter").textContent = `${imageIndex + 1} / ${visibleShots.length}`;
+  }
+  shots.forEach(shot => {
+    shot.addEventListener("click", () => {
+      showImage(visibleShots.indexOf(shot));
+      lightbox.showModal();
+    });
+  });
+  select(".previous").addEventListener("click", () => showImage(imageIndex - 1));
+  select(".next").addEventListener("click", () => showImage(imageIndex + 1));
+  lightbox.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") showImage(imageIndex + 1);
+    if (event.key === "ArrowLeft") showImage(imageIndex - 1);
+  });
+
+  let touchStart;
+  lightbox.addEventListener("touchstart", event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  lightbox.addEventListener("touchend", event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.clientX;
+    const dy = event.changedTouches[0].clientY - touchStart.clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      showImage(imageIndex + (dx < 0 ? 1 : -1));
+    }
+    touchStart = null;
+  });
+
+  // Missing social URLs intentionally fall back to platform searches, not guessed accounts.
+  selectAll("[data-social]").forEach(link => {
+    const destination = CONTACT[link.dataset.social].trim();
+    if (!destination.startsWith("https://")) return;
+    link.href = destination;
+    const label = link.title.replace("Search for ", "");
+    link.title = label;
+    link.setAttribute("aria-label", label);
+  });
+
+  const number = CONTACT.whatsapp.replace(/\D/g, "");
+  const phone = /^[1-9]\d{6,14}$/.test(number) ? number : "";
+  const recipient = CONTACT.email.trim();
+  const whatsappLink = text => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  const chatLink = select(".whatsapp-link");
+  chatLink.href = whatsappLink("Hey Ashish YT! I found your gaming portfolio.");
+  if (phone) chatLink.querySelector("span").textContent = "Chat on WhatsApp";
+
+  // Validate the form without posting personal details to a server or storing them.
+  const form = select("#contact-form");
+  const fields = [...form.querySelectorAll("input, textarea")];
+  const draft = select(".draft-dialog");
+  const preview = select("#draft-content");
+  const copyStatus = select("#copy-status");
+  form.noValidate = true;
+  form.querySelector("button[type=submit]").disabled = false;
+
+  function validate(field) {
+    const value = field.value.trim();
+    let error = "";
+    if (!value) {
+      error = `Please enter your ${field.name}.`;
+    } else if (field.type === "email" && (field.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+      error = "Enter a valid email address, like you@example.com.";
+    } else if (value.length < field.minLength) {
+      error = `Use at least ${field.minLength} characters.`;
+    }
+    field.setAttribute("aria-invalid", String(Boolean(error)));
+    select(`#${field.id}-error`).textContent = error;
+    return !error;
+  }
+  fields.forEach(field => {
+    field.addEventListener("blur", () => validate(field));
+    field.addEventListener("input", () => {
+      if (field.getAttribute("aria-invalid") === "true") validate(field);
+    });
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const invalid = fields.filter(field => !validate(field));
+    if (invalid.length) {
+      invalid[0].focus();
+      return;
+    }
+    const values = Object.fromEntries(fields.map(field => [field.name, field.value.trim()]));
+    const body = `${values.message}\n\n${values.name}\n${values.email}`;
+    preview.value = `${values.subject}\n\n${body}`;
+    select("#draft-email").href = `mailto:${recipient}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`;
+    select("#draft-chat").href = whatsappLink(preview.value);
+    const hint = select("#draft-hint");
+    if (!recipient && !phone) {
+      hint.textContent = "No direct address is listed yet. Select Ashish in your email app or WhatsApp to send this draft. Nothing has been sent.";
+    } else {
+      hint.textContent = "Nothing has been sent yet. Choose an app, confirm the recipient and send your message there.";
+    }
+    copyStatus.textContent = "";
+    draft.showModal();
+    draft.scrollTop = 0;
+  });
+
+  select("#copy-draft").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      copyStatus.textContent = "Message copied.";
+    } catch {
+      preview.focus();
+      preview.select();
+      copyStatus.textContent = "Your message is selected. Use your device’s Copy command.";
+    }
+  });
+});
