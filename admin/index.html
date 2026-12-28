@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a10">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ashish Studio | Portfolio editor</title>
+  <link rel="icon" href="/assets/icons/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M8.3 5.5h7.4c3 0 4.5 1.5 5.2 4.5l1.3 6.5a2.4 2.4 0 0 1-4.1 2.1l-2.5-2.8H8.4l-2.5 2.8a2.4 2.4 0 0 1-4.1-2.1L3.1 10c.7-3 2.2-4.5 5.2-4.5Z"/><path d="M6 10.6h4M8 8.6v4M15 11.6h.01M17.8 9.2h.01"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 21h8m-4-3v3M10 7.5l5 3-5 3v-6Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M1 12h5m12 0h5M12 1v5m0 12v5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.75"/><path d="m4 18 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 19V5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M3 21l5.8-1.4L21 7.5c1.1-1.2 1-2.4 0-3.4l-1-1a2.35 2.35 0 0 0-3.5 0L4.4 15.2z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5m6-14 5 5-5 5m5-5H9"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M12 3v13M6 9l6-6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-5-1a9 9 0 1 1 1 9"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M3 12h18M12 2.5c-5 5-5 14 0 19m0-19c5 5 5 14 0 19"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21.7 2.3-7.1 19.2-4-8-8-4 19.1-7.2ZM10.5 13.5l11-11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="7.6" r="3.8"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3.8 3.8 0 0 1 0 7.2M18 14a5 5 0 0 1 4 5v2"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12l9-5M3 7l9 5M7.5 4.5l9 5"/></symbol>
+    <symbol id="i-clips" viewBox="0 0 24 24"><path d="m14.5 12.5-5-3v6l5-3Z"/><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M7 2h10"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M22.5 6.6A3.1 3.1 0 0 0 20.3 4.4C18.4 3.9 12 3.9 12 3.9s-6.4 0-8.3.5A3.1 3.1 0 0 0 1.5 6.6 31 31 0 0 0 1 12a31 31 0 0 0 .5 5.4 3.1 3.1 0 0 0 2.2 2.2c1.9.5 8.3.5 8.3.5s6.4 0 8.3-.5a3.1 3.1 0 0 0 2.2-2.2A31 31 0 0 0 23 12a31 31 0 0 0-.5-5.4ZM9.8 15.7V8.3l6.3 3.7-6.3 3.7Z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M20.4 4.9A19 19 0 0 0 15.6 3l-.6 1.3a16.5 16.5 0 0 0-6 0L8.4 3a19 19 0 0 0-4.8 1.9A20.3 20.3 0 0 0 .3 18.5a20 20 0 0 0 5.9 3 17 17 0 0 0 1.3-2.2c-.8-.3-1.6-.7-2.3-1.2l.6-.5a13.3 13.3 0 0 0 12.4 0l.6.5c-.7.5-1.5.9-2.3 1.2a17 17 0 0 0 1.3 2.2 20 20 0 0 0 5.9-3 20.3 20.3 0 0 0-3.3-13.6ZM8.3 15.6a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5Zm7.4 0a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5Z"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4 17.4 2.5 22l4.9-1.4A9.7 9.7 0 1 0 4 17.4Z"/><path fill="currentColor" stroke="none" d="M8 6.8c-.6 0-1.8 1.1-1.8 2.8 0 2.3 3.4 7.1 8.5 8 .9.2 2.9-.6 3.2-2 .2-1 0-1.3-.4-1.5l-2.5-1.2c-.5-.2-.7-.1-1.1.4l-.8.9c-.2.2-.4.2-.7.1a8.3 8.3 0 0 1-3.2-2.9c-.2-.3-.2-.5.1-.8l.7-.8c.2-.3.2-.5 0-1L9.2 7c-.1-.3-.6-.3-1.2-.2Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.5A9 9 0 0 1 10.5 3.1a9 9 0 1 0 10.4 10.4Z"/></symbol>
+  </svg>
+  <div class="splash" id="splash" role="status">
+    <img src="/assets/icons/mark.svg" width="64" height="54" alt="">
+    Opening Ashish Studio…
+  </div>
+  <noscript>This private editor needs JavaScript turned on.</noscript>
+
+  <main class="auth" id="auth" hidden>
+    <div class="login-wrap">
+      <section class="intro" aria-label="Portfolio preview">
+        <div class="brand"><img width="46" height="39" src="/assets/icons/mark.svg" alt=""><span>ASHISH <b>STUDIO</b></span></div>
+        <div class="intro-text">
+          <span class="eyebrow"><i></i> Player console</span>
+          <p>ASHISH<br><b>GAMERS</b></p>
+        </div>
+      </section>
+      <section class="auth-form">
+        <div class="lock-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+        <p class="eyebrow">Owner access</p>
+        <h1 id="auth-title">Welcome back</h1>
+        <p class="subtle" id="auth-info">Sign in with the Gmail address connected to your portfolio.</p>
+        <form id="email-form">
+          <label for="owner-email">Owner email</label>
+          <input id="owner-email" type="email" placeholder="you@gmail.com" autocomplete="email" maxlength="180" required>
+          <button type="submit" class="primary">Email me a code <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </form>
+        <form id="code-form" hidden>
+          <label for="access-code">Six-digit code</label>
+          <input id="access-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+          <button type="submit" class="primary">Sign in <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+          <div class="secondary-links">
+            <button type="button" class="link" id="change-email">Change email</button>
+            <button type="button" class="link" id="send-again">Resend code</button>
+          </div>
+        </form>
+        <p role="status" id="login-feedback"></p>
+        <a class="external" target="_blank" rel="noopener noreferrer" href="https://portfolio-three-brown-ebqygw0cdb.vercel.app">View portfolio <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+      </section>
+    </div>
+  </main>
+
+  <div id="dashboard" hidden>
+    <a class="skip" href="#workspace">Skip to editor</a>
+    <aside id="sidebar">
+      <div class="brand-row">
+        <div class="brand"><img width="46" height="39" src="/assets/icons/mark.svg" alt=""><span>ASHISH <b>STUDIO</b></span></div>
+        <button class="square dismiss-menu" aria-label="Close navigation" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <nav aria-label="Editor sections" id="tools"></nav>
+      <div class="account">
+        <div class="avatar">A</div>
+        <div><strong>ASHISH YT</strong><small>Portfolio owner</small></div>
+        <button class="square" id="logout" title="Sign out" aria-label="Sign out" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg></button>
+      </div>
+    </aside>
+    <button type="button" aria-label="Close menu" class="shade" tabindex="-1" hidden></button>
+    <section class="app-main" aria-label="Content management">
+      <header class="bar">
+        <button type="button" class="square open-menu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="status" id="save-state" role="status"></div>
+        <div class="bar-controls">
+          <button type="button" id="discard" class="quiet" title="Discard unpublished changes" aria-label="Discard unpublished changes" hidden><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Discard</span></button>
+          <a class="outline" href="https://portfolio-three-brown-ebqygw0cdb.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="View site in a new tab"><span>View site</span> <svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+          <button type="button" class="primary" id="publish" disabled><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Publish</button>
+        </div>
+      </header>
+      <main id="workspace" tabindex="-1"></main>
+    </section>
+  </div>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="dialog-header"><h2 id="picker-title">Choose a photo</h2><button type="button" class="square" aria-label="Close photo picker" id="close-picker"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="picker-body">
+      <button type="button" id="upload-new" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Upload a photo</button>
+      <p class="subtle">JPG, PNG or WebP. Optimized automatically before upload.</p>
+      <div id="picker-grid"></div>
+    </div>
+    <p id="picker-feedback" role="status"></p>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-info">
+    <div class="dialog-header"><h2 id="confirm-title">Confirm</h2></div>
+    <p id="confirm-info"></p>
+    <form method="dialog" class="dialog-actions">
+      <button class="outline" value="cancel" autofocus>Cancel</button>
+      <button class="primary" id="confirm-action" value="ok">Continue</button>
+    </form>
+  </dialog>
+  <input type="file" id="upload-input" accept="image/jpeg,image/png,image/webp" hidden>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
